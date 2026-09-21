@@ -1,0 +1,44 @@
+c Instance: /home/claude/mds/instances/pace_exact/exact_092.gr
+c Hypergraph with 4416 vertices and 4416 hyperedges
+c Maximum vertex degree is 6, maximum edge degree is 6
+c Reducing: vfevfevfevfevfevev
+c Fixed vertices: 157
+c Reduction time: 0.005519
+c Hypergraph with 3791 vertices and 3739 hyperedges
+c Maximum vertex degree is 6, maximum edge degree is 6
+c Components: 1 -> [ 3791 ] = 1 components in 19.0241
+c Fixed: 157
+c Hypergraph with 3791 vertices and 3739 hyperedges
+c Maximum vertex degree is 6, maximum edge degree is 6
+c We have 1780.97 seconds left
+c Anytime SAT solver (maxtime = 30): 1185 in 29.0048
+c Running local search with exact solver for 179 seconds
+c Initial cost: 1185
+c time	cost	gain (main+alt)	limit	steps	fail	main solver
+c 55	1184	1+0	= 1	40	8676	0+0=0	GLPK
+c 62	1184	0+0	= 0	60	4068	0+0=0	EvalMaxSAT
+c 69	1184	0+0	= 0	90	880	0+0=0	EvalMaxSAT
+c 76	1184	0+0	= 0	120	180	0+6=6	EvalMaxSAT
+c 83	1183	1+0	= 1	156	374	0+0=0	EvalMaxSAT
+c 91	1183	0+0	= 0	187	160	1+0=1	EvalMaxSAT
+c 98	1183	0+0	= 0	141	620	0+0=0	EvalMaxSAT
+c 105	1183	0+0	= 0	183	168	0+0=0	EvalMaxSAT
+c 114	1183	0+0	= 0	237	61	0+0=0	EvalMaxSAT
+c 121	1183	0+0	= 0	308	30	0+0=0	EvalMaxSAT
+c 129	1183	0+0	= 0	400	10	1+0=1	EvalMaxSAT
+c 136	1183	0+0	= 0	300	28	0+0=0	EvalMaxSAT
+c 144	1183	0+0	= 0	390	12	1+0=1	EvalMaxSAT
+c 152	1183	0+0	= 0	293	35	1+0=1	EvalMaxSAT
+c 159	1183	0+0	= 0	220	58	0+0=0	EvalMaxSAT
+c 166	1183	0+0	= 0	286	35	0+0=0	EvalMaxSAT
+c 174	1183	0+0	= 0	371	25	1+0=1	EvalMaxSAT
+c 182	1183	0+0	= 0	279	50	0+0=0	EvalMaxSAT
+c 189	1183	0+0	= 0	362	20	0+0=0	EvalMaxSAT
+c 197	1183	0+0	= 0	470	14	0+0=0	EvalMaxSAT
+c 205	1183	0+0	= 0	611	3	2+0=2	EvalMaxSAT
+c 212	1183	0+0	= 0	459	3	2+0=2	EvalMaxSAT
+c 219	1183	0+0	= 0	345	30	0+0=0	EvalMaxSAT
+c 227	1183	0+0	= 0	448	12	0+0=0	EvalMaxSAT
+c Iterations: 16136
+c Number of runs per edge: 0 <= 2
+c Running EvalMaxSAT for 500s with initial solution of cost 1183

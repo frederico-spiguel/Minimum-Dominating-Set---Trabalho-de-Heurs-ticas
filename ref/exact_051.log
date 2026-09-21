@@ -1,0 +1,15 @@
+c Instance: /home/claude/mds/instances/pace_exact/exact_051.gr
+c Hypergraph with 3082 vertices and 3082 hyperedges
+c Maximum vertex degree is 6, maximum edge degree is 6
+c Reducing: vfevfevfevfevfevfevev
+c Fixed vertices: 143
+c Reduction time: 0.003952
+c Hypergraph with 2505 vertices and 2477 hyperedges
+c Maximum vertex degree is 6, maximum edge degree is 6
+c Components: 2 -> [+ ] = 0 components in 5.49948
+c Fixed: 849
+c Hypergraph with 0 vertices and 0 hyperedges
+c Maximum vertex degree is 0, maximum edge degree is 0
+c Found optimal solution because the instance was reduced to nothing
+c Cost: 849
+c Time: 5.50628

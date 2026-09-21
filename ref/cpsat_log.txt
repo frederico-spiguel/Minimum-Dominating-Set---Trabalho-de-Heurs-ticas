@@ -1,0 +1,7 @@
+exact_069 {'status': 'FEASIBLE', 'value': 1181, 'bound': 147.0, 'time': 150.006315715, 'hint': 1318}
+exact_092 {'status': 'FEASIBLE', 'value': 1189, 'bound': 162.0, 'time': 150.005580689, 'hint': 1313}
+exact_081 {'status': 'FEASIBLE', 'value': 1225, 'bound': 126.0, 'time': 150.006633407, 'hint': 1351}
+exact_070 {'status': 'FEASIBLE', 'value': 1625, 'bound': 479.0, 'time': 150.006137026, 'hint': 1767}
+exact_071 {'status': 'FEASIBLE', 'value': 2698, 'bound': 548.0, 'time': 150.009157956, 'hint': 2941}
+exact_033 {'status': 'FEASIBLE', 'value': 5589, 'bound': 1279.0, 'time': 150.01861220400002, 'hint': 6044}
+exact_037 {'status': 'FEASIBLE', 'value': 5933, 'bound': 2110.0, 'time': 150.010282894, 'hint': 6356}
