@@ -71,6 +71,13 @@ def load():
             for k in HS:
                 r[f"gap{k}"] = round(100.0 * (r[f"ER{k}"] - r["best"]) / r["best"], 2)
             rows.append(r)
+    # resultados da busca local (Seção 4)
+    bl = {}
+    bl_path = os.path.join(RES, "resultados_bl.csv")
+    if os.path.exists(bl_path):
+        with open(bl_path) as fh:
+            for r in csv.DictReader(fh):
+                bl[r["inst"]] = r
     degs = json.load(open(os.path.join(RES, "degree_stats.json")))
     for r in rows:
         f1, f2, dmax, _ = degs[r["inst"]]
@@ -83,7 +90,58 @@ def load():
             r[f"red{k}"] = 100.0 * (r[f"HC{k}"] - r[f"ER{k}"]) / r[f"HC{k}"]
             r[f"win{k}"] = int(r[f"ER{k}"] == best_er)
             r[f"tt{k}"] = r[f"t{k}"] + r[f"tER{k}"]
+        b = bl.get(r["inst"])
+        if b:
+            for k in HS:
+                r[f"BL{k}"] = int(b[f"BL{k}"])
+                r[f"tBL{k}"] = float(b[f"tBL{k}"])
+                r[f"ttBL{k}"] = r[f"tt{k}"] + r[f"tBL{k}"]
+                r[f"gapBL{k}"] = round(100.0 * (r[f"BL{k}"] - r["best"]) / r["best"], 2)
+                r[f"redBL{k}"] = 100.0 * (r[f"ER{k}"] - r[f"BL{k}"]) / r[f"ER{k}"]
+                r[f"passes{k}"] = int(b[f"passes{k}"])
+                r[f"swap{k}"] = int(b[f"swap{k}"])
+                r[f"plateau{k}"] = int(b[f"plateau{k}"])
+                r[f"conv{k}"] = int(b[f"conv{k}"])
+                assert r[f"ini{k}" if False else f"BL{k}"] <= int(b[f"ini{k}"])
+                assert int(b[f"ini{k}"]) == r[f"ER{k}"], (r["inst"], k)
+            best_bl = min(r[f"BL{k}"] for k in HS)
+            for k in HS:
+                r[f"winBL{k}"] = int(r[f"BL{k}"] == best_bl)
+            r["best_bl"] = best_bl
     return rows
+
+
+def stats_bl(rows):
+    """Estatísticas da busca local a partir de cada solução inicial."""
+    out = {}
+    for k in HS:
+        g = [r[f"gapBL{k}"] for r in rows]
+        out[k] = {
+            "gap_mean": st.mean(g), "gap_median": st.median(g), "gap_max": max(g),
+            "gap_ini_mean": st.mean(r[f"gap{k}"] for r in rows),
+            "n_opt": sum(1 for x in g if x == 0),
+            "n_win": sum(r[f"winBL{k}"] for r in rows),
+            "n_strict_win": sum(1 for r in rows
+                                if r[f"BL{k}"] < min(r[f"BL{j}"] for j in HS if j != k)),
+            "n_improved": sum(1 for r in rows if r[f"BL{k}"] < r[f"ER{k}"]),
+            "red_mean": st.mean(r[f"redBL{k}"] for r in rows),
+            "red_max": max(r[f"redBL{k}"] for r in rows),
+            "t_mean": st.mean(r[f"tBL{k}"] for r in rows),
+            "t_total": sum(r[f"tBL{k}"] for r in rows),
+            "t_max": max(r[f"tBL{k}"] for r in rows),
+            "tt_total": sum(r[f"ttBL{k}"] for r in rows),
+            "tt_max": max(r[f"ttBL{k}"] for r in rows),
+            "passes_median": st.median(r[f"passes{k}"] for r in rows),
+            "passes_max": max(r[f"passes{k}"] for r in rows),
+            "swaps": sum(r[f"swap{k}"] for r in rows),
+            "plateau": sum(r[f"plateau{k}"] for r in rows),
+            "n_conv": sum(r[f"conv{k}"] for r in rows),
+        }
+    gb = [100.0 * (r["best_bl"] - r["best"]) / r["best"] for r in rows]
+    out["melhor"] = {"gap_mean": st.mean(gb), "n_opt": sum(1 for x in gb if x == 0),
+                     "gap_max": max(gb)}
+    out["n_iguais"] = sum(1 for r in rows if len({r[f"BL{k}"] for k in HS}) == 1)
+    return out
 
 
 def stats(rows):
@@ -170,6 +228,84 @@ def fig_time(rows):
     plt.close(fig)
 
 
+def _profile_xy(values, xmax):
+    xs, ys = [0.0], [float(sum(1 for v in values if v <= 0)) / len(values)]
+    for i, v in enumerate(sorted(values)):
+        xs += [v, v]
+        ys += [ys[-1], (i + 1) / len(values)]
+    xs.append(xmax)
+    ys.append(1.0)
+    return xs, ys
+
+
+def _style(ax):
+    ax.grid(True, color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_color(MUTED)
+    ax.tick_params(colors=MUTED, labelsize=8)
+
+
+def fig_profile_bl(rows):
+    """Perfil de desempenho da busca local, com a melhor construtiva como referência."""
+    fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=200)
+    xmax = max(max([r[f"gapBL{k}"] for k in HS] + [r["gap3"]]) for r in rows) * 1.05
+    xs, ys = _profile_xy([r["gap3"] for r in rows], xmax)
+    ax.plot(xs, ys, color=MUTED, lw=1.4, ls="--", label="HC3 + ER3 (sem busca local)")
+    for k in HS:
+        xs, ys = _profile_xy([r[f"gapBL{k}"] for r in rows], xmax)
+        ax.plot(xs, ys, color=COLORS[k], lw=2, label=f"BL a partir de HC{k} + ER{k}")
+    ax.set_xlim(0, xmax)
+    ax.set_ylim(0, 1.02)
+    ax.set_xlabel("gap (%) em relação ao Best", color=INK, fontsize=9)
+    ax.set_ylabel("fração de instâncias com gap ≤ x", color=INK, fontsize=9)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    _style(ax)
+    ax.legend(frameon=False, fontsize=8.5, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIGS, "perfil_bl.png"), facecolor="white")
+    plt.close(fig)
+
+
+def fig_ganho(fams):
+    """Gap médio antes e depois da busca local, por grupo estrutural."""
+    if not fams:
+        return
+    fig, axes = plt.subplots(1, len(fams), figsize=(9.2, 3.1), dpi=200,
+                             sharey=True, squeeze=False)
+    axes = axes[0]
+    ymax = max(max(f["stats"][k]["gap_mean"] for k in HS) for f in fams) * 1.12
+    for ax, f in zip(axes, fams):
+        ends = []
+        for k in HS:
+            y0 = f["stats"][k]["gap_mean"]
+            y1 = f["stats_bl"][k]["gap_mean"]
+            ax.plot([0, 1], [y0, y1], color=COLORS[k], lw=2, marker=MARKERS[k],
+                    markersize=5, markerfacecolor=COLORS[k], markeredgecolor="white",
+                    markeredgewidth=0.8, label=f"HC{k}", clip_on=False, zorder=3)
+            ends.append(y1)
+        # rótulos finais: um por painel quando os três valores quase coincidem
+        lo, hi = min(ends), max(ends)
+        txt = f"{lo:.1f}".replace(".", ",") if hi - lo < 0.25 else \
+            f"{lo:.1f}–{hi:.1f}".replace(".", ",")
+        ax.annotate(txt, (1, (lo + hi) / 2), textcoords="offset points",
+                    xytext=(8, 0), fontsize=8, color=MUTED, va="center")
+        ax.set_title(f["key"], fontsize=10, color=INK)
+        ax.set_xlim(-0.15, 1.45)
+        ax.set_ylim(0, ymax)
+        ax.set_xticks([0, 1])
+        ax.set_xticklabels(["constr.", "+ BL"], fontsize=8)
+        _style(ax)
+        ax.grid(axis="x", visible=False)
+    axes[0].set_ylabel("gap médio (%)", color=INK, fontsize=9)
+    axes[0].legend(frameon=False, fontsize=8, loc="upper right", handlelength=1.4)
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIGS, "ganho_grupos.png"), facecolor="white")
+    plt.close(fig)
+
+
 def main():
     rows = load()
     rows.sort(key=lambda r: r["inst"])
@@ -184,9 +320,12 @@ def main():
                        "n_opt_ref": sum(1 for r in sub if r["best_status"] == "opt"),
                        "stats": stats(sub)})
     overall = stats(rows)
+    overall_bl = stats_bl(rows)
     fams = []
     for key, label in FAMILIES:
         sub = [r for r in rows if r["family"] == key]
+        if not sub:          # permite rodar com um subconjunto das instâncias
+            continue
         fams.append({"key": key, "label": label, "count": len(sub),
                      "insts": [r["inst"] for r in sub],
                      "n_min": min(r["n"] for r in sub), "n_max": max(r["n"] for r in sub),
@@ -195,9 +334,10 @@ def main():
                      "le2_mean": st.mean(r["frac_deg_le2"] for r in sub),
                      "deg1_mean": st.mean(r["frac_deg1"] for r in sub),
                      "ratio_mean": st.mean(r["best"] / r["n"] for r in sub),
-                     "stats": stats(sub)})
+                     "stats": stats(sub), "stats_bl": stats_bl(sub)})
     fig_profile(rows)
     fig_time(rows)
+    fig_profile_bl(rows)
     cpu = "?"
     try:
         for ln in open("/proc/cpuinfo"):
@@ -210,6 +350,7 @@ def main():
         "groups": groups,
         "families": fams,
         "overall": overall,
+        "overall_bl": overall_bl,
         "n_inst": len(rows),
         "n_opt_ref": sum(1 for r in rows if r["best_status"] == "opt"),
         "n_range": [min(r["n"] for r in rows), max(r["n"] for r in rows)],
@@ -221,6 +362,7 @@ def main():
         "env": {"python": platform.python_version(), "cpu": cpu,
                 "cores": os.cpu_count(), "kernel": platform.release()},
     }
+    fig_ganho(fams)
     with open(os.path.join(RES, "doc_data.json"), "w") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)
     # resumo no terminal
@@ -230,6 +372,14 @@ def main():
         print(f"HC{k}: gap médio {o['gap_mean']:.2f}% (bruto {o['raw_gap_mean']:.2f}%), mediana {o['gap_median']:.2f}, "
               f"max {o['gap_max']:.2f}, ótimos {o['n_opt']}, vitórias {o['n_win']} (estritas {o['n_strict_win']}), "
               f"redução ER {o['red_mean']:.2f}% (em {o['n_red']} inst.), t médio {o['tt_mean']:.3f}s, total {o['tt_total']:.1f}s, max {o['tt_max']:.2f}s")
+    for k in HS:
+        b = overall_bl[k]
+        print(f"BL{k}: gap {b['gap_ini_mean']:.2f}% -> {b['gap_mean']:.2f}% (mediana {b['gap_median']:.2f}, max {b['gap_max']:.2f}), "
+              f"ótimos {b['n_opt']}, melhorou {b['n_improved']}, redução {b['red_mean']:.2f}%, "
+              f"t médio {b['t_mean']:.3f}s (total {b['t_total']:.1f}s, max {b['t_max']:.2f}s), "
+              f"passes med {b['passes_median']:.0f}, trocas {b['swaps']}, platô {b['plateau']}, conv {b['n_conv']}")
+    print("melhor das três BL:", round(overall_bl["melhor"]["gap_mean"], 2), "%, ótimos",
+          overall_bl["melhor"]["n_opt"], "| iguais nas três:", overall_bl["n_iguais"])
     for f in fams:
         print(f["key"], f["count"], "deg %.2f-%.2f" % (f["deg_min"], f["deg_max"]), "maxdeg", f["maxdeg_min"], f["maxdeg_max"],
               "le2 %.2f" % f["le2_mean"], "deg1 %.3f" % f["deg1_mean"], "best/n %.3f" % f["ratio_mean"],

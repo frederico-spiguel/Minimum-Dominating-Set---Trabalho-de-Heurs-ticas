@@ -12,6 +12,7 @@ EQS = {
     "eq_bounds": r"$\left\lceil \dfrac{n}{\Delta + 1} \right\rceil \;\leq\; \gamma(G) \;\leq\; \dfrac{n}{2}$",
     "eq_greedy": r"$|D_{\mathrm{HC2}}| \;\leq\; H(\Delta + 1)\cdot\gamma(G) \;\leq\; \left(1 + \ln(\Delta + 1)\right)\cdot\gamma(G)$",
     "eq_cover": r"$\mathrm{cover}(u) \;=\; |N[u] \cap D| \;=\; \sum_{w \in N[u]} x_w$",
+    "eq_guia": r"$g(D) \;=\; \left(|D|,\; h(D)\right), \qquad h(D) \;=\; \left|\{x \in V : \mathrm{cover}(x) = 1\}\right|$",
 }
 for name, tex in EQS.items():
     fig = plt.figure(figsize=(0.01, 0.01))

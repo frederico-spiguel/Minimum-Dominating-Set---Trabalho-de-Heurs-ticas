@@ -1,0 +1,10 @@
+# Instâncias do PACE 2025 (~214 MB): baixar com download_instances.py
+instances/
+*.part
+
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+
+~$*
