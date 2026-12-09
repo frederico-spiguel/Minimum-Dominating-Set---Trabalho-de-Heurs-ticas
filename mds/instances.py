@@ -46,11 +46,32 @@ def load_meta() -> dict[str, dict]:
         for r in csv.DictReader(fh):
             n, m = int(r["n"]), int(r["m"])
             meta[r["inst"]] = {"n": n, "m": m, "family": family(n, m)}
+    for i, b in known_best().items():
+        if i in meta:
+            meta[i].update(best=b["best"], status=b["status"], ref=b["ref"])
+    return meta
+
+
+def known_best() -> dict[str, dict]:
+    """Best de cada instância do PACE: o menor conjunto dominante conhecido, entre a
+    referência externa (ótimo do resolvedor exato ou limite superior do CP-SAT, em
+    best_known.csv) e as soluções do experimento final do IG (resultados_ig.csv), todas
+    verificadas. É o mesmo critério usado nas instâncias de Casado et al. (2023).
+    inst -> {best, ref, status, time_exact}; ref é o valor da referência externa."""
+    out = {}
     with open(os.path.join(RESULTS, "best_known.csv")) as fh:
         for r in csv.DictReader(fh):
-            if r["inst"] in meta:
-                meta[r["inst"]].update(best=int(r["best"]), status=r["status"])
-    return meta
+            out[r["inst"]] = {"best": int(r["best"]), "ref": int(r["best"]),
+                              "status": r["status"], "time_exact": float(r["time_exact"])}
+    ig = os.path.join(RESULTS, "resultados_ig.csv")
+    if os.path.exists(ig):
+        with open(ig) as fh:
+            for r in csv.DictReader(fh):
+                b = out.get(r["inst"])
+                if b and int(r["size"]) < b["best"]:
+                    assert b["status"] != "opt", f"IG abaixo do ótimo em {r['inst']}"
+                    b["best"] = int(r["size"])
+    return out
 
 
 # Conjunto de treino: 20 instâncias sorteadas (semente 2026) com estratificação

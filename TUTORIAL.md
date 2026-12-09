@@ -264,6 +264,7 @@ python run_extras.py miniter --workers 8   # mínimo de 200 e 400 iterações no
 python run_extras.py bigb --workers 8      # B = 100 e 400 nas 7 instâncias do PACE sem ótimo provado
 python run_extras.py rsa1 --workers 8      # aceitação com temperatura combinada com α = 1,0 (treino)
 python run_extras.py densediag --workers 8 # grafos densos com n >= 2000: destruição aleatória e reconstrução da HC2
+python run_extras.py retime --workers 8    # nova medição dos tempos das etapas B e C (mesmas sementes e soluções)
 python ref/lp_lb.py                        # limite inferior (relaxação linear) das 7 instâncias sem ótimo
 ```
 

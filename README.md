@@ -63,7 +63,7 @@ python run_tuning.py B --workers 8           #   etapa B (usa o vencedor de A)
 python run_tuning.py C --workers 8           #   etapa C (usa o vencedor de B)
 python run_metaheuristic.py --workers 8      # experimento final (vencedora da última etapa)
 python run_literature.py --workers 8         # instâncias de Casado et al. (2023)
-python run_extras.py casado|noh|fullbl|alpha1|miniter|bigb|rsa1|densediag   # experimentos complementares
+python run_extras.py casado|noh|fullbl|alpha1|miniter|bigb|rsa1|densediag|retime   # experimentos complementares
 
 # 4) valores de referência (já incluídos em results/best_known.csv)
 #    ref/run_exact.sh usa os executáveis de https://github.com/gfonsecabr/shadoks-PACE2025

@@ -24,9 +24,13 @@
           Saída: results/extras_miniter.csv
   bigb    Orçamentos maiores (B = 100 e 400) nas 7 instâncias do PACE sem ótimo provado,
           mesmas 10 sementes do experimento final. Saída: results/extras_bigb.csv
+  retime  Nova medição dos tempos das etapas B e C do ajuste, nas mesmas condições da
+          etapa A (8 processos, sem a limitação aos núcleos de eficiência que afetou a
+          etapa B). Mesmas configurações, instâncias e sementes: os tamanhos devem
+          coincidir com os de results/tuning.csv. Saída: results/extras_retime.csv
 
 Uso:
-    python run_extras.py casado|noh|fullbl|alpha1|miniter|bigb [--workers 8]
+    python run_extras.py casado|noh|fullbl|alpha1|miniter|bigb|retime [--workers 8]
 """
 from __future__ import annotations
 
@@ -256,10 +260,28 @@ def densediag(workers: int, seeds=(101, 102, 103), nmin=2000) -> None:
     run_tasks(tasks, os.path.join(RESULTS, "extras_densediag.csv"), workers)
 
 
+# ---------------------------------------------------------------------------
+# retime: tempos das etapas B e C medidos de novo em condições iguais às da etapa A
+def retime(workers: int) -> None:
+    import run_tuning as RT
+    choice = json.load(open(CHOICE))
+    train = training_set(load_meta())
+    cfgs = {}
+    for stage in ("B", "C"):
+        for tag, cfg in RT.stage_configs(stage, choice).items():
+            if tag != "C-base":            # C-base é a mesma configuração de B-k8
+                cfgs[tag] = cfg
+    tasks = [(os.path.join(INST_DIR, i + ".gr"), i, tag, cfg, RT.SEEDS)
+             for tag, cfg in cfgs.items() for i in train]
+    print(f"retime: {len(cfgs)} configurações × {len(train)} instâncias × {len(RT.SEEDS)} sementes, "
+          f"{workers} processos")
+    run_tasks(tasks, os.path.join(RESULTS, "extras_retime.csv"), workers)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["casado", "noh", "fullbl", "alpha1", "miniter", "bigb", "rsa1", "densediag"])
+    ap.add_argument("what", choices=["casado", "noh", "fullbl", "alpha1", "miniter", "bigb", "rsa1", "densediag", "retime"])
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     a = ap.parse_args()
     {"casado": casado, "noh": noh, "fullbl": fullbl, "alpha1": alpha1, "miniter": miniter,
-     "bigb": bigb, "rsa1": rsa1, "densediag": densediag}[a.what](a.workers)
+     "bigb": bigb, "rsa1": rsa1, "densediag": densediag, "retime": retime}[a.what](a.workers)

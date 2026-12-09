@@ -132,6 +132,23 @@ def tuning(meta: dict) -> dict | None:
                 c.update(p=tests[t]["p"], p_holm=adj[t], w=tests[t]["wins"],
                          l=tests[t]["losses"], e=tests[t]["ties"])
             confs.append(c)
+        # Tempos das etapas B e C medidos de novo nas condições da etapa A (run_extras.py
+        # retime): a etapa B original rodou com o processador limitado aos núcleos de
+        # eficiência, e B-k4 / C-base reaproveitaram tempos de outras etapas. As mesmas
+        # sementes reproduzem as mesmas soluções, o que é conferido aqui.
+        rt = _read(os.path.join(RES, "extras_retime.csv")) if stage in "BC" else []
+        if rt:
+            rby = {}
+            for x in rt:
+                rby.setdefault(x["tag"], {})[(x["inst"], x["seed"])] = x
+            for c in confs:
+                src = rby.get("B-k8" if c["tag"] == "C-base" else c["tag"], {})
+                runs = [x for i in insts for x in by[c["tag"]][i]]
+                if runs and all((x["inst"], x["seed"]) in src for x in runs):
+                    assert all(src[(x["inst"], x["seed"])]["size"] == x["size"] for x in runs),                         f"retime não reproduziu {c['tag']}"
+                    c["t_orig"] = c["t_mean"]
+                    c["t_mean"] = st.mean(float(src[(x["inst"], x["seed"])]["t_ig"]) for x in runs)
+                    c["retimed"] = True
         confs.sort(key=lambda c: c["rank"])
         out["stages"][stage] = {"configs": confs, "winner": win, "n_inst": len(insts),
                                 "friedman": {"chi2": float(fr.statistic), "p": float(fr.pvalue),
@@ -206,7 +223,7 @@ def final_ig(meta: dict, train: list[str]) -> dict | None:
         mean = st.mean(sizes)
         recs.append({
             "inst": inst, "family": m["family"], "train": inst in train, "n": m["n"], "m": m["m"],
-            "best": best, "status": m["status"], "er": int(rr[0]["init_er"]), "bl": bl,
+            "best": best, "ref": m["ref"], "status": m["status"], "er": int(rr[0]["init_er"]), "bl": bl,
             "mean": mean, "min": min(sizes), "max": max(sizes),
             "sd": st.pstdev(sizes), "runs": len(sizes),
             "gap_bl": 100 * (bl - best) / best, "gap_mean": 100 * (mean - best) / best,
@@ -225,9 +242,10 @@ def final_ig(meta: dict, train: list[str]) -> dict | None:
                               "test": _summ([r for r in test if r["family"] == f])}
     out["wilcoxon_bl"] = {"all": wilcoxon([r["mean"] for r in recs], [r["bl"] for r in recs]),
                           "test": wilcoxon([r["mean"] for r in test], [r["bl"] for r in test])}
-    out["ub"] = [{k: r[k] for k in ("inst", "best", "bl", "mean", "min", "max", "family")}
+    out["ub"] = [{k: r[k] for k in ("inst", "best", "ref", "bl", "mean", "min", "max", "family")}
                  for r in recs if r["status"] != "opt"]
-    out["new_best"] = [r["inst"] for r in recs if r["min"] < r["best"]]
+    # instâncias em que o IG achou solução menor que a referência externa (e virou o Best)
+    out["new_best"] = [r["inst"] for r in recs if r["min"] < r["ref"]]
     out["seeds"] = sorted({int(r["seed"]) for r in rows})
     out["budget"] = float(rows[0]["budget_factor"])
     return out
@@ -545,7 +563,7 @@ def extras(meta: dict) -> dict:
         bud = sorted(groups, key=float)
         rows = []
         for i in insts:
-            rec = {"inst": i, "best": meta[i]["best"], "family": meta[i]["family"]}
+            rec = {"inst": i, "best": meta[i]["best"], "ref": meta[i]["ref"], "family": meta[i]["family"]}
             for b in bud:
                 s = [int(x["size"]) for x in groups[b] if x["inst"] == i]
                 if s:
@@ -555,10 +573,13 @@ def extras(meta: dict) -> dict:
         summ = {}
         for b in bud:
             rr = [r for r in rows if b in r]
-            summ[b] = {"count": len(rr), "gap": st.mean(gap(r[b]["mean"], r["inst"]) for r in rr),
-                       "gap_min": st.mean(gap(r[b]["min"], r["inst"]) for r in rr),
-                       "n_below": sum(1 for r in rr if r[b]["min"] < r["best"]),
-                       "red_total": sum(r["best"] - r[b]["min"] for r in rr if r[b]["min"] < r["best"]),
+            # aqui a comparação é com o limite superior do CP-SAT (referência externa),
+            # porque o Best já inclui as soluções do experimento final (B = 25)
+            gref = lambda size, r: 100 * (size - r["ref"]) / r["ref"]
+            summ[b] = {"count": len(rr), "gap": st.mean(gref(r[b]["mean"], r) for r in rr),
+                       "gap_min": st.mean(gref(r[b]["min"], r) for r in rr),
+                       "n_below": sum(1 for r in rr if r[b]["min"] < r["ref"]),
+                       "red_total": sum(r["ref"] - r[b]["min"] for r in rr if r[b]["min"] < r["ref"]),
                        "t": st.mean(r[b]["t"] for r in rr)}
         out["bigb"] = {"budgets": bud, "rows": rows, "summary": summ}
     # 7. aceitação com temperatura combinada com α = 1,0 (treino)
@@ -609,6 +630,19 @@ def extras(meta: dict) -> dict:
                 res[g]["vs_base"] = wilcoxon([means[g][i] for i in insts], [means["base"][i] for i in insts])  # wins: variante melhor
         out["densediag"] = res
     # 9. limite inferior da relaxação linear nas instâncias sem ótimo provado
+    # 10. soluções intermediárias registradas no log do resolvedor exato nas instâncias
+    #     não resolvidas (ele foi interrompido antes de gravá-las; não foram verificadas)
+    import re
+    logv = {}
+    for i, m in meta.items():
+        lg = os.path.join(os.path.dirname(RES), "ref", f"{i}.log")
+        if m["status"] != "opt" and os.path.exists(lg):
+            txt = open(lg, encoding="utf-8", errors="replace").read()
+            v = [int(x) for x in re.findall(r"(?:initial solution of cost|Initial cost:|\): ) ?(\d+)", txt)]
+            if v:
+                logv[i] = min(v)
+    if logv:
+        out["shadoks_log"] = logv
     lp = _read(os.path.join(RES, "lp_bounds.csv"))
     if lp:
         out["lpb"] = {r["inst"]: int(r["lb"]) for r in lp}

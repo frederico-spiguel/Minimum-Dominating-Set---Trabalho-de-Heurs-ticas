@@ -59,10 +59,8 @@ def family(r):
 
 def load():
     # valores de referência (sempre relidos daqui, para que o gap reflita o Best atual)
-    ref = {}
-    with open(os.path.join(RES, "best_known.csv")) as fh:
-        for r in csv.DictReader(fh):
-            ref[r["inst"]] = r
+    from mds.instances import known_best
+    ref = known_best()
     rows = []
     with open(os.path.join(RES, "resultados.csv")) as fh:
         for r in csv.DictReader(fh):
@@ -71,9 +69,10 @@ def load():
             for k in ("t1", "t2", "t3", "tER1", "tER2", "tER3"):
                 r[k] = float(r[k])
             b = ref[r["inst"]]
-            r["best"] = int(b["best"])
+            r["best"] = b["best"]
+            r["best_ref"] = b["ref"]
             r["best_status"] = b["status"]
-            r["t_exact"] = float(b["time_exact"])
+            r["t_exact"] = b["time_exact"]
             for k in HS:
                 r[f"gap{k}"] = round(100.0 * (r[f"ER{k}"] - r["best"]) / r["best"], 2)
             rows.append(r)
