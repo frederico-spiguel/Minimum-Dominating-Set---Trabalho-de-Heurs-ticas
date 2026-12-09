@@ -5,7 +5,6 @@ from __future__ import annotations
 import csv
 import json
 import os
-import platform
 import statistics as st
 
 import matplotlib
@@ -20,6 +19,13 @@ HS = ["1", "2", "3"]
 COLORS = {"1": "#2a78d6", "2": "#eb6834", "3": "#1baf7a"}   # paleta categórica (slots 1-3)
 MARKERS = {"1": "o", "2": "s", "3": "^"}
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
+
+# Máquina em que foram rodados os experimentos das construtivas e da busca local
+# (run_experiments.py e run_local_search.py, 1ª e 2ª entregas). Fixada aqui para que
+# rodar este script em outra máquina não altere a descrição desses experimentos; a
+# máquina do Iterated Greedy fica em results/ambiente_ig.json.
+ENV_HCBL = {"python": "3.13.18", "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+            "cores": 2, "kernel": "6.18.44-fc-v726"}
 
 GROUPS = [
     ("n < 5 mil", 0, 5_000),
@@ -306,6 +312,33 @@ def fig_ganho(fams):
     plt.close(fig)
 
 
+def hc_tests(rows):
+    """Testes não paramétricos (Derrac et al., 2011) sobre o gap por instância:
+    Friedman entre as três construtivas (com ER) e entre as três BL, Wilcoxon
+    pareado entre cada par com correção de Holm, e Wilcoxon de cada construtiva
+    contra a sua BL."""
+    import numpy as np
+    import scipy.stats as sps
+    from summarize_mh import holm, wilcoxon, ranks_matrix
+    out = {}
+    for tag, col in (("hc", "gap{}"), ("bl", "gapBL{}")):
+        mat = np.array([[r[col.format(k)] for k in (1, 2, 3)] for r in rows])
+        fr = sps.friedmanchisquare(*mat.T)
+        ranks = ranks_matrix(mat).mean(axis=0)
+        pairs = {f"{a}-{b}": wilcoxon(mat[:, a - 1], mat[:, b - 1]) for a, b in ((1, 2), (1, 3), (2, 3))}
+        adj = holm({k: v["p"] for k, v in pairs.items()})
+        for k in pairs:
+            pairs[k]["p_holm"] = adj[k]
+        out[tag] = {"chi2": float(fr.statistic), "p": float(fr.pvalue),
+                    "ranks": {str(k): float(ranks[k - 1]) for k in (1, 2, 3)}, "pairs": pairs}
+    vs = {str(k): wilcoxon([r[f"gapBL{k}"] for r in rows], [r[f"gap{k}"] for r in rows]) for k in (1, 2, 3)}
+    adj = holm({k: v["p"] for k, v in vs.items()})
+    for k in vs:
+        vs[k]["p_holm"] = adj[k]
+    out["bl_vs_hc"] = vs
+    return out
+
+
 def main():
     rows = load()
     rows.sort(key=lambda r: r["inst"])
@@ -338,13 +371,6 @@ def main():
     fig_profile(rows)
     fig_time(rows)
     fig_profile_bl(rows)
-    cpu = "?"
-    try:
-        for ln in open("/proc/cpuinfo"):
-            if ln.startswith("model name"):
-                cpu = ln.split(":", 1)[1].strip(); break
-    except OSError:
-        pass
     data = {
         "rows": rows,
         "groups": groups,
@@ -359,11 +385,15 @@ def main():
         "avg_deg_median": st.median(2 * r["m"] / r["n"] for r in rows),
         "avg_deg_max": max(2 * r["m"] / r["n"] for r in rows),
         "exact_time_total": sum(r["t_exact"] or 0 for r in rows),
-        "env": {"python": platform.python_version(), "cpu": cpu,
-                "cores": os.cpu_count(), "kernel": platform.release()},
+        "env": ENV_HCBL,
+        "hc_tests": hc_tests(rows),
     }
     fig_ganho(fams)
-    with open(os.path.join(RES, "doc_data.json"), "w") as fh:
+    # Iterated Greedy: estudo de parâmetros, experimento final e literatura
+    import summarize_mh
+    from mds.instances import load_meta
+    data.update(summarize_mh.build(load_meta()))
+    with open(os.path.join(RES, "doc_data.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)
     # resumo no terminal
     print("instâncias:", len(rows), "ótimos de referência:", data["n_opt_ref"])
@@ -387,6 +417,7 @@ def main():
     for gr in groups:
         print(gr["label"], gr["count"], {k: round(gr["stats"][k]["gap_mean"], 2) for k in HS},
               {k: round(gr["stats"][k]["tt_mean"], 3) for k in HS})
+    summarize_mh.report(data)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,29 @@
+{
+ "sistema": "Windows 11",
+ "processador": "Intel(R) Core(TM) i5-14450HX",
+ "python": "3.14.10",
+ "processos_paralelos": 12,
+ "nucleos_logicos": 16,
+ "memoria_gb": 15.6,
+ "config": {
+  "destroy": "local",
+  "k": 8,
+  "rebuild": "hc3",
+  "alpha": 1.0,
+  "accept": "equal",
+  "T": 0.5,
+  "budget_factor": 25.0
+ },
+ "sementes": [
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110
+ ]
+}

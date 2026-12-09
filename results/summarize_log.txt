@@ -1,0 +1,56 @@
+instâncias: 100 ótimos de referência: 93
+HC1: gap médio 10.28% (bruto 41.95%), mediana 12.44, max 20.75, ótimos 2, vitórias 5 (estritas 0), redução ER 19.37% (em 100 inst.), t médio 0.049s, total 4.9s, max 1.29s
+HC2: gap médio 7.73% (bruto 9.65%), mediana 8.74, max 13.58, ótimos 5, vitórias 13 (estritas 4), redução ER 1.71% (em 87 inst.), t médio 1.121s, total 112.1s, max 54.10s
+HC3: gap médio 6.67% (bruto 7.71%), mediana 7.99, max 12.26, ótimos 3, vitórias 94 (estritas 87), redução ER 0.96% (em 85 inst.), t médio 0.060s, total 6.0s, max 1.23s
+BL1: gap 10.28% -> 4.25% (mediana 4.91, max 9.62), ótimos 4, melhorou 97, redução 5.29%, t médio 0.136s (total 13.6s, max 2.67s), passes med 3, trocas 11802, platô 8357, conv 100
+BL2: gap 7.73% -> 4.18% (mediana 4.79, max 7.57), ótimos 6, melhorou 92, redução 3.23%, t médio 0.134s (total 13.4s, max 2.61s), passes med 3, trocas 7074, platô 6131, conv 100
+BL3: gap 6.67% -> 3.93% (mediana 4.53, max 9.43), ótimos 4, melhorou 86, redução 2.52%, t médio 0.130s (total 13.0s, max 2.62s), passes med 3, trocas 5321, platô 5922, conv 100
+melhor das três BL: 3.83 %, ótimos 7 | iguais nas três: 18
+G1 44 deg 2.56-3.10 maxdeg 4 7 le2 0.34 deg1 0.049 best/n 0.290 {'1': (15.69, 0, 0), '2': (10.88, 0, 1), '3': (8.91, 0, 44)}
+G2 23 deg 3.86-3.86 maxdeg 30 42 le2 0.64 deg1 0.000 best/n 0.230 {'1': (8.12, 0, 0), '2': (8.11, 0, 0), '3': (7.97, 0, 23)}
+G3 13 deg 5.87-5.95 maxdeg 250 762 le2 0.98 deg1 0.000 best/n 0.018 {'1': (0.91, 2, 5), '2': (0.52, 5, 11), '3': (0.74, 3, 8)}
+G4 10 deg 4.10-96.91 maxdeg 109 1492 le2 0.64 deg1 0.022 best/n 0.056 {'1': (11.89, 0, 0), '2': (7.89, 0, 1), '3': (6.87, 0, 9)}
+G5 10 deg 4.24-4.62 maxdeg 988 1072 le2 0.99 deg1 0.000 best/n 0.001 {'1': (2.0, 0, 0), '2': (2.26, 0, 0), '3': (1.31, 0, 10)}
+n < 5 mil 25 {'1': 16.46, '2': 11.27, '3': 9.41} {'1': 0.004, '2': 0.015, '3': 0.003}
+5 mil ≤ n < 20 mil 56 {'1': 9.04, '2': 7.27, '3': 6.53} {'1': 0.009, '2': 0.043, '3': 0.01}
+20 mil ≤ n < 100 mil 8 {'1': 9.79, '2': 6.63, '3': 5.62} {'1': 0.208, '2': 7.53, '3': 0.197}
+n ≥ 100 mil 11 {'1': 2.91, '2': 2.87, '3': 1.86} {'1': 0.24, '2': 4.465, '3': 0.344}
+Etapa A: Friedman chi2=116.27 p=3.4e-19 (k=13, N=20); vencedor A-L-hc3r-e
+   A-L-hc3r-e     posto  1.88 gap 0.748% t    56.7s muda 0.26  *
+   A-L-hc3-e      posto  4.17 gap 1.160% t    39.2s muda 0.21 p=0.000652 holm=0.00204 V/D/E=15/2/3
+   A-R-hc3r-e     posto  4.67 gap 1.331% t    61.6s muda 0.29 p=0.000292 holm=0.00204 V/D/E=17/0/3
+   A-L-hc2-e      posto  5.00 gap 1.237% t    38.9s muda 0.21 p=0.000671 holm=0.00204 V/D/E=17/2/1
+   A-L-hc3r-b     posto  5.60 gap 1.502% t    58.9s muda 0.00 p=0.000292 holm=0.00204 V/D/E=17/0/3
+   A-Casado       posto  7.65 gap 1.985% t    15.5s muda 0.12 p=0.000292 holm=0.00204 V/D/E=17/0/3
+   A-R-hc2-e      posto  7.75 gap 1.989% t    43.6s muda 0.24 p=0.000196 holm=0.00196 V/D/E=18/0/2
+   A-L-hc2-b      posto  8.05 gap 1.869% t    40.5s muda 0.00 p=0.000132 holm=0.00158 V/D/E=19/0/1
+   A-L-hc3-b      posto  8.20 gap 1.831% t    41.1s muda 0.00 p=0.000132 holm=0.00158 V/D/E=19/0/1
+   A-R-hc3r-b     posto  8.25 gap 2.125% t    64.0s muda 0.00 p=0.000292 holm=0.00204 V/D/E=17/0/3
+   A-R-hc3-e      posto  8.40 gap 2.007% t    41.0s muda 0.24 p=0.000196 holm=0.00196 V/D/E=18/0/2
+   A-R-hc3-b      posto 10.47 gap 2.626% t    42.0s muda 0.00 p=0.000293 holm=0.00204 V/D/E=17/0/3
+   A-R-hc2-b      posto 10.90 gap 2.637% t    44.9s muda 0.00 p=0.000196 holm=0.00196 V/D/E=18/0/2
+Etapa B: Friedman chi2=93.36 p=6.1e-18 (k=7, N=20); vencedor B-k8
+   B-k8           posto  1.85 gap 0.615% t   191.9s muda 0.38  *
+   B-k16          posto  2.33 gap 0.678% t   153.9s muda 0.42 p=0.0394 holm=0.0394 V/D/E=11/6/3
+   B-k4           posto  2.80 gap 0.748% t    56.7s muda 0.26 p=0.000518 holm=0.00175 V/D/E=15/1/4
+   B-k2           posto  4.03 gap 1.147% t   240.5s muda 0.15 p=0.000437 holm=0.00175 V/D/E=16/0/4
+   B-k1           posto  5.00 gap 1.372% t   180.4s muda 0.08 p=0.000292 holm=0.00175 V/D/E=17/0/3
+   B-k0.1         posto  5.47 gap 1.991% t    86.5s muda 0.21 p=0.000292 holm=0.00175 V/D/E=17/0/3
+   B-k0.2         posto  6.53 gap 2.453% t    68.6s muda 0.19 p=0.000293 holm=0.00175 V/D/E=17/0/3
+Etapa C: Friedman chi2=77.19 p=1.4e-14 (k=7, N=20); vencedor C-a1.0
+   C-a1.0         posto  1.65 gap 0.439% t    66.8s muda 0.41  *
+   C-a0.75        posto  2.85 gap 0.561% t    51.7s muda 0.39 p=0.000801 holm=0.00174 V/D/E=14/1/5
+   C-base         posto  3.35 gap 0.615% t   191.9s muda 0.38 p=0.00029 holm=0.00174 V/D/E=17/0/3
+   C-a0.25        posto  4.12 gap 0.672% t    49.4s muda 0.36 p=0.000421 holm=0.00174 V/D/E=16/1/3
+   C-rsT0.25      posto  4.15 gap 0.719% t    51.5s muda 0.39 p=0.000351 holm=0.00174 V/D/E=16/1/3
+   C-rsT0.5       posto  5.50 gap 1.141% t    52.1s muda 0.44 p=0.000292 holm=0.00174 V/D/E=17/0/3
+   C-rsT1.0       posto  6.38 gap 1.659% t    53.6s muda 0.50 p=0.000293 holm=0.00174 V/D/E=17/0/3
+IG all: n=100 gap BL 3.929% -> média 0.439% (melhor 0.292%), ótimos BL 4 -> 15 (todas 12), melhorou 96, fechou 90.6% t médio 193.7s
+IG train: n=20 gap BL 3.727% -> média 0.423% (melhor 0.286%), ótimos BL 1 -> 3 (todas 3), melhorou 19, fechou 89.3% t médio 77.2s
+IG test: n=80 gap BL 3.980% -> média 0.444% (melhor 0.294%), ótimos BL 3 -> 12 (todas 9), melhorou 77, fechou 90.9% t médio 222.8s
+Wilcoxon IG x BL: {'all': {'p': 1.77693710342172e-17, 'wins': 96, 'losses': 0, 'ties': 4}, 'test': {'p': 2.4595499131436328e-14, 'wins': 77, 'losses': 0, 'ties': 3}}
+instâncias sem ótimo provado: [{'inst': 'exact_033', 'best': 5589, 'bl': 5828, 'mean': 5577.3, 'min': 5571, 'max': 5582, 'family': 'G1'}, {'inst': 'exact_037', 'best': 5933, 'bl': 6172, 'mean': 5925.8, 'min': 5917, 'max': 5930, 'family': 'G1'}, {'inst': 'exact_069', 'best': 1181, 'bl': 1261, 'mean': 1181.8, 'min': 1178, 'max': 1185, 'family': 'G1'}, {'inst': 'exact_070', 'best': 1625, 'bl': 1699, 'mean': 1625.3, 'min': 1623, 'max': 1629, 'family': 'G1'}, {'inst': 'exact_071', 'best': 2698, 'bl': 2834, 'mean': 2706.5, 'min': 2704, 'max': 2712, 'family': 'G1'}, {'inst': 'exact_081', 'best': 1225, 'bl': 1300, 'mean': 1225.5, 'min': 1224, 'max': 1228, 'family': 'G1'}, {'inst': 'exact_092', 'best': 1189, 'bl': 1263, 'mean': 1197.5, 'min': 1194, 'max': 1203, 'family': 'G1'}]
+novos melhores: ['exact_033', 'exact_037', 'exact_069', 'exact_070', 'exact_081']
+convergência: gap 3.929 -> 0.685 (B/2) -> 0.439; fração da melhora em B/2: 0.93; última melhora (mediana) 0.83 do orçamento
+literatura 28 nosso IG {'of': 1303.25, 'dev': 0.272, 'nbest': 22, 'time': 50.22} | IG publicado {'of': 1304.679, 'dev': 0.044, 'nbest': 20, 'time': 164.376} | novos melhores 0 | Wilcoxon {'p': 0.010792782163388177, 'wins': 8, 'losses': 1, 'ties': 19}
+novas 96 nosso IG {'of': 10.863, 'dev': 2.233, 'nbest': 68, 'time': 12.915} | IG publicado {'of': 10.75, 'dev': 1.872, 'nbest': 83, 'time': 23.882} | novos melhores 5 | Wilcoxon {'p': 0.015982723228871325, 'wins': 13, 'losses': 19, 'ties': 64}

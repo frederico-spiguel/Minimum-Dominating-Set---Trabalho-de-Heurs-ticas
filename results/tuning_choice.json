@@ -1,0 +1,60 @@
+{
+ "A": {
+  "tag": "A-L-hc3r-e",
+  "cfg": {
+   "destroy": "local",
+   "k": 4,
+   "rebuild": "hc3",
+   "alpha": 0.5,
+   "accept": "equal",
+   "T": 0.5,
+   "budget_factor": 25.0
+  }
+ },
+ "train": [
+  "exact_008",
+  "exact_015",
+  "exact_016",
+  "exact_023",
+  "exact_025",
+  "exact_032",
+  "exact_039",
+  "exact_042",
+  "exact_046",
+  "exact_053",
+  "exact_054",
+  "exact_056",
+  "exact_062",
+  "exact_063",
+  "exact_069",
+  "exact_076",
+  "exact_080",
+  "exact_088",
+  "exact_089",
+  "exact_091"
+ ],
+ "B": {
+  "tag": "B-k8",
+  "cfg": {
+   "destroy": "local",
+   "k": 8,
+   "rebuild": "hc3",
+   "alpha": 0.5,
+   "accept": "equal",
+   "T": 0.5,
+   "budget_factor": 25.0
+  }
+ },
+ "C": {
+  "tag": "C-a1.0",
+  "cfg": {
+   "destroy": "local",
+   "k": 8,
+   "rebuild": "hc3",
+   "alpha": 1.0,
+   "accept": "equal",
+   "T": 0.5,
+   "budget_factor": 25.0
+  }
+ }
+}

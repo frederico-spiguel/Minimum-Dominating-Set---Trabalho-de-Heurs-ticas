@@ -1,12 +1,18 @@
 # Dependências do projeto (instale com: pip install -r requirements.txt)
 #
-# As heurísticas (HC1, HC2, HC3, ER) e a busca local usam APENAS a biblioteca
-# padrão do Python. Os pacotes abaixo são necessários somente para gerar as
-# figuras e as tabelas do relatório.
+# As heurísticas (HC1, HC2, HC3, ER), a busca local e o Iterated Greedy usam
+# APENAS a biblioteca padrão do Python. Os pacotes abaixo servem para ler as
+# instâncias densas de Casado et al. (2023), para os testes estatísticos e para
+# gerar as figuras e as tabelas do relatório.
 
 matplotlib>=3.7      # figuras e equações do relatório (summarize.py, make_*.py)
-numpy>=1.24          # usado pelo matplotlib e nos perfis de desempenho
+numpy>=1.24          # figuras; conversão e leitura das instâncias de Casado et al. (2023)
+scipy>=1.11          # testes de Friedman e de Wilcoxon (summarize.py)
 networkx>=3.0        # apenas nas figuras de exemplo (make_example_fig.py, make_ls_fig.py)
+
+# Opcional — só para reextrair results/literatura_casado.csv da planilha dos autores
+# (ref/extract_casado_table.py):
+# openpyxl>=3.1
 
 # Opcional — só se você quiser recalcular os valores de referência (Best),
 # que já vêm prontos em results/best_known.csv:

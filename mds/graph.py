@@ -58,3 +58,30 @@ def from_edges(n: int, edges, name: str = "") -> Graph:
         neigh[v].add(u)
     adj = [sorted(s) for s in neigh]
     return Graph(n=n, adj=adj, name=name)
+
+
+def read_gr_fast(path: str, name: str | None = None) -> Graph:
+    """Mesmo resultado de read_gr (listas ordenadas, sem laços nem arestas repetidas),
+    mas com numpy, para grafos densos com milhões de arestas (Seção 6.5)."""
+    import numpy as np
+
+    with open(path, "rb") as fh:
+        data = fh.read()
+    pos = 0
+    n = None
+    while n is None:
+        end = data.index(b"\n", pos)
+        line = data[pos:end]
+        if line.startswith(b"p"):
+            n = int(line.split()[2])
+        pos = end + 1
+    e = np.array(data[pos:].split(), dtype=np.int64).reshape(-1, 2) - 1
+    e = e[e[:, 0] != e[:, 1]]
+    u = np.concatenate([e[:, 0], e[:, 1]])
+    v = np.concatenate([e[:, 1], e[:, 0]])
+    key = np.unique(u * n + v)
+    u, v = key // n, key % n
+    starts = np.searchsorted(u, np.arange(n + 1))
+    vl = v.tolist()
+    adj = [vl[starts[i]:starts[i + 1]] for i in range(n)]
+    return Graph(n=n, adj=adj, name=name or path.rsplit("/", 1)[-1].rsplit(".", 1)[0])
